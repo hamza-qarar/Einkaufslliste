@@ -35,13 +35,16 @@ DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 # Anfragen von anderen Domains werden abgelehnt (Sicherheitsmaßnahme).
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '127.0.0.1,localhost,192.168.178.50').split(',')
 
-# Railway setzt die Variable RAILWAY_PUBLIC_DOMAIN automatisch.
-# Die Railway-Domain wird zur Liste der erlaubten Hosts hinzugefügt.
-# CSRF_TRUSTED_ORIGINS erlaubt POST-Anfragen von dieser HTTPS-Domain –
-# ohne diesen Eintrag würde Django alle Formulare auf der Live-Seite blockieren.
-if os.environ.get('RAILWAY_PUBLIC_DOMAIN'):
-    ALLOWED_HOSTS.append(os.environ.get('RAILWAY_PUBLIC_DOMAIN'))
-    CSRF_TRUSTED_ORIGINS = [f"https://{os.environ.get('RAILWAY_PUBLIC_DOMAIN')}"]
+# Railway-Domain zur Liste der erlaubten Hosts hinzufügen.
+# RAILWAY_PUBLIC_DOMAIN wird bevorzugt (kann manuell im Dashboard gesetzt werden).
+# Fallback: RAILWAY_ENVIRONMENT wird von Railway automatisch gesetzt –
+# damit wird *.up.railway.app als Wildcard erlaubt.
+_railway_domain = os.environ.get('RAILWAY_PUBLIC_DOMAIN')
+if _railway_domain:
+    ALLOWED_HOSTS.append(_railway_domain)
+    CSRF_TRUSTED_ORIGINS = [f"https://{_railway_domain}"]
+elif os.environ.get('RAILWAY_ENVIRONMENT'):
+    ALLOWED_HOSTS.append('.up.railway.app')  # Wildcard für alle Railway-Subdomains
 
 # -----------------------------------------------------------------------------
 # Installierte Apps
